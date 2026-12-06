@@ -1,0 +1,189 @@
+---
+/**
+ * Riquadro immagine. Passando `src` mostra la foto reale;
+ * senza `src` mostra un'illustrazione al tratto (segnaposto elegante)
+ * da sostituire con le foto del laboratorio.
+ */
+type Motif = 'stack' | 'thread' | 'spine' | 'foil' | 'press' | 'fold' | 'spiral' | 'box' | 'hands';
+
+interface Props {
+	src?: string;
+	alt?: string;
+	caption?: string;
+	motif?: Motif;
+	tone?: 'paper' | 'leather' | 'ink' | 'sea';
+	class?: string;
+	clip?: boolean;
+}
+const { src, alt = '', caption, motif = 'stack', tone = 'paper', class: cls = '', clip = true } = Astro.props;
+---
+
+<figure class:list={['fig', `fig--${tone}`, cls]}>
+	<div class="fig__frame" data-clip={clip ? '' : undefined}>
+		{
+			src ? (
+				<img src={src} alt={alt} loading="lazy" />
+			) : (
+				<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" role="img" aria-label={alt || caption}>
+					{motif === 'stack' && (
+						<g>
+							<rect x="40" y="140" width="120" height="16" rx="1" />
+							<rect x="48" y="124" width="108" height="16" rx="1" />
+							<rect x="36" y="108" width="116" height="16" rx="1" />
+							<rect x="52" y="92" width="100" height="16" rx="1" />
+							<rect x="44" y="76" width="112" height="16" rx="1" />
+							<path d="M60 140v16M70 124v16M56 108v16M72 92v16M64 76v16" />
+							<path d="M120 76 128 40l22 6-8 34" />
+							<path d="M30 156h140" stroke-dasharray="2 4" />
+						</g>
+					)}
+					{motif === 'thread' && (
+						<g>
+							{[0, 1, 2, 3, 4].map((i) => (
+								<path d={`M${50 + i * 22} 50c-10 0-14 8-14 50s4 50 14 50`} />
+							))}
+							<path d="M40 70h120M40 100h120M40 130h120" stroke-dasharray="5 6" />
+							<path d="M160 70c14 0 14 30 0 30s-14 30 0 30" />
+							<circle cx="166" cy="56" r="4" />
+							<path d="M166 52 172 30" />
+						</g>
+					)}
+					{motif === 'spine' && (
+						<g>
+							<path d="M80 30h40v140H80z" />
+							<path d="M80 48h40M80 52h40M80 148h40M80 152h40" />
+							<path d="M90 70h20M88 80h24M92 90h16" />
+							<path d="M120 30c18 2 30 6 40 12v140c-10-6-22-10-40-12" />
+							<path d="M80 30c-18 2-30 6-40 12v140c10-6 22-10 40-12" />
+						</g>
+					)}
+					{motif === 'foil' && (
+						<g>
+							<rect x="55" y="40" width="90" height="125" rx="2" />
+							<rect x="65" y="50" width="70" height="105" rx="1" stroke-dasharray="1 3" />
+							<path d="M100 80l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" />
+							<path d="M40 30l10 10M160 30l-10 10M30 100h12M158 100h12" />
+							<path d="M80 135h40" />
+						</g>
+					)}
+					{motif === 'press' && (
+						<g>
+							<circle cx="70" cy="80" r="26" />
+							<circle cx="130" cy="80" r="26" />
+							<circle cx="70" cy="80" r="4" />
+							<circle cx="130" cy="80" r="4" />
+							<path d="M20 112h160" />
+							<path d="M30 112l20 30h100l20-30" />
+							<path d="M96 80h8M70 54v-14M130 54v-14M40 40h120" />
+							<path d="M60 142v20M140 142v20" />
+						</g>
+					)}
+					{motif === 'fold' && (
+						<g>
+							<path d="M30 60l35 20 35-20 35 20 35-20v80l-35 20-35-20-35 20-35-20z" />
+							<path d="M65 80v80M100 60v80M135 80v80" />
+							<path d="M30 40h140" stroke-dasharray="3 5" />
+						</g>
+					)}
+					{motif === 'spiral' && (
+						<g>
+							<rect x="60" y="40" width="100" height="130" rx="2" />
+							{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+								<path d={`M68 ${52 + i * 14}c-16 0-16 8 0 8`} />
+							))}
+							<path d="M80 70h60M80 85h60M80 100h45" />
+						</g>
+					)}
+					{motif === 'box' && (
+						<g>
+							<path d="M40 80l60-25 60 25v70l-60 25-60-25z" />
+							<path d="M40 80l60 25 60-25M100 105v70" />
+							<path d="M70 67l60 25v20" />
+							<path d="M30 60c20-30 120-30 140 0" stroke-dasharray="2 5" />
+						</g>
+					)}
+					{motif === 'hands' && (
+						<g>
+							<rect x="60" y="70" width="80" height="90" rx="2" />
+							<path d="M60 70l40-10 40 10" />
+							<path d="M30 140c10-10 20-12 30-10M170 140c-10-10-20-12-30-10" />
+							<path d="M30 140c-4 10 0 22 14 24h16M170 140c4 10 0 22-14 24h-16" />
+							<path d="M100 60v100" stroke-dasharray="3 4" />
+						</g>
+					)}
+				</svg>
+			)
+		}
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+	.fig {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+		height: 100%;
+	}
+	.fig__frame {
+		flex: 1;
+		min-height: 0;
+		position: relative;
+		overflow: hidden;
+		border-radius: 2px;
+		display: grid;
+		place-items: center;
+		background: var(--paper-2);
+		color: var(--ink-2);
+	}
+	.fig__frame::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background:
+			repeating-linear-gradient(90deg, transparent 0 39px, color-mix(in srgb, currentColor 7%, transparent) 39px 40px),
+			repeating-linear-gradient(0deg, transparent 0 39px, color-mix(in srgb, currentColor 7%, transparent) 39px 40px);
+	}
+	.fig--leather .fig__frame {
+		background: var(--leather);
+		color: color-mix(in srgb, var(--paper) 80%, transparent);
+	}
+	.fig--ink .fig__frame {
+		background: #2a2520;
+		color: var(--gold);
+	}
+	.fig--sea .fig__frame {
+		background: var(--sea);
+		color: color-mix(in srgb, var(--paper) 85%, transparent);
+	}
+	svg {
+		position: relative;
+		width: min(70%, 320px);
+		height: auto;
+	}
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	figcaption {
+		font-size: 0.78rem;
+		color: var(--ink-3);
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	:global(.panel--ink) figcaption,
+	:global(.panel--leather) figcaption {
+		color: color-mix(in srgb, var(--paper) 55%, transparent);
+	}
+	@media (max-width: 899px) {
+		.fig__frame {
+			aspect-ratio: 4 / 3;
+			flex: none;
+		}
+	}
+</style>

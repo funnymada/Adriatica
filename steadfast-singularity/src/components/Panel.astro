@@ -1,0 +1,15 @@
+---
+interface Props {
+	/** larghezza del pannello su desktop, es. "100vw", "140vw", "60vw" */
+	width?: string;
+	tone?: 'paper' | 'paper2' | 'ink' | 'leather' | 'sea';
+	class?: string;
+	id?: string;
+	label?: string;
+}
+const { width = '100vw', tone = 'paper', class: cls = '', id, label } = Astro.props;
+---
+
+<section class:list={['panel', `panel--${tone}`, cls]} style={`--w:${width}`} id={id} aria-label={label}>
+	<slot />
+</section>

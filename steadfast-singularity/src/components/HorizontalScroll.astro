@@ -1,0 +1,100 @@
+---
+/**
+ * Contenitore dei pannelli.
+ * - mode="horizontal" (default, usato in home): su desktop la sezione viene
+ *   "pinnata" e il track trasla sull'asse X mentre si scorre (scripts/horizontal.ts).
+ * - mode="vertical": pannelli in colonna, scroll normale (animazioni comunque attive).
+ * Mobile / reduced-motion: sempre verticale.
+ */
+interface Props {
+	mode?: 'horizontal' | 'vertical';
+}
+const { mode = 'horizontal' } = Astro.props;
+---
+
+<div class:list={['hs', `hs--${mode}`]} data-hscroll data-mode={mode}>
+	<div class="hs__track" data-track>
+		<slot />
+	</div>
+</div>
+
+<style is:global>
+	.hs {
+		position: relative;
+		overflow: hidden;
+	}
+	.hs__track {
+		display: flex;
+		flex-wrap: nowrap;
+		height: 100svh;
+		width: max-content;
+		will-change: transform;
+	}
+
+	.panel {
+		position: relative;
+		flex: 0 0 auto;
+		width: var(--w, 100vw);
+		height: 100%;
+		padding: calc(var(--nav-h) + 2rem) var(--pad) 4.5rem;
+		overflow: hidden;
+		background-image: var(--noise);
+	}
+	.panel--ink {
+		background-color: var(--ink);
+		color: var(--paper);
+	}
+	.panel--ink .eyebrow,
+	.panel--leather .eyebrow {
+		color: color-mix(in srgb, var(--paper) 60%, transparent);
+	}
+	.panel--ink .lead,
+	.panel--leather .lead {
+		color: color-mix(in srgb, var(--paper) 78%, transparent);
+	}
+	.panel--leather {
+		background-color: var(--leather);
+		color: var(--paper);
+	}
+	.panel--paper2 {
+		background-color: var(--paper-2);
+	}
+	.panel--sea {
+		background-color: var(--sea);
+		color: var(--paper);
+	}
+
+	/* Pagine a scroll verticale (desktop) */
+	@media (min-width: 900px) {
+		.hs--vertical .hs__track {
+			display: block;
+			height: auto;
+			width: 100%;
+			will-change: auto;
+		}
+		.hs--vertical .panel {
+			width: 100% !important;
+			height: auto;
+			min-height: 0;
+			padding: clamp(5rem, 12vh, 9rem) var(--pad);
+		}
+		.hs--vertical .panel:first-child {
+			min-height: 100svh;
+			padding-top: calc(var(--nav-h) + 3rem);
+		}
+	}
+
+	@media (max-width: 899px), (prefers-reduced-motion: reduce) {
+		.hs__track {
+			display: block;
+			height: auto;
+			width: 100%;
+		}
+		.panel {
+			width: 100% !important;
+			height: auto;
+			min-height: 0;
+			padding: calc(var(--nav-h) + 2.5rem) var(--pad) 4rem;
+		}
+	}
+</style>

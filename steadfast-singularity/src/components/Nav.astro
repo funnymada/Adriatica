@@ -1,0 +1,225 @@
+---
+const links = [
+	{ href: '/', label: 'Home' },
+	{ href: '/chi-siamo', label: 'Chi siamo' },
+	{ href: '/lavorazioni', label: 'Lavorazioni' },
+	{ href: '/partner', label: 'Partner' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="nav">
+	<a href="/" class="brand" aria-label="Legatoria Adriatica — Home">
+		<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+			<rect x="7" y="5" width="26" height="30" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+			<path d="M11 5v30" stroke="currentColor" stroke-width="1.5"></path>
+			<path d="M16 15c3-2 6 2 9 0s4-1 5 0M16 20c3-2 6 2 9 0s4-1 5 0" fill="none" stroke="currentColor" stroke-width="1.2"></path>
+		</svg>
+		<span class="brand__name">Legatoria <em>Adriatica</em></span>
+	</a>
+
+	<nav aria-label="Principale">
+		<button class="nav__toggle" aria-expanded="false" aria-controls="nav-list">
+			<span class="sr-only">Menu</span>
+			<span></span><span></span>
+		</button>
+		<ul id="nav-list">
+			{
+				links.map((l, i) => (
+					<li>
+						<a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+							<small>0{i + 1}</small>
+							{l.label}
+						</a>
+					</li>
+				))
+			}
+			<li class="nav__cta">
+				<a href="#contatti">Contatti</a>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+<script>
+	const btn = document.querySelector<HTMLButtonElement>('.nav__toggle');
+	const nav = document.querySelector('.nav');
+	btn?.addEventListener('click', () => {
+		const open = btn.getAttribute('aria-expanded') !== 'true';
+		btn.setAttribute('aria-expanded', String(open));
+		nav?.classList.toggle('is-open', open);
+	});
+
+	// logo chiaro quando passa sopra un pannello scuro
+	const brand = document.querySelector<HTMLElement>('.brand');
+	let queued = false;
+	const checkTone = () => {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(updateTone);
+	};
+	const updateTone = () => {
+		queued = false;
+		if (!brand || !nav) return;
+		const r = brand.getBoundingClientRect();
+		const panel = document
+			.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+			.find((el) => el.classList.contains('panel'));
+		const dark = !!panel && /panel--(ink|leather|sea)/.test(panel.className);
+		if (nav.hasAttribute('data-dark') === dark) return;
+		nav.toggleAttribute('data-dark', dark);
+		document.documentElement.toggleAttribute('data-dark', dark);
+	};
+	window.addEventListener('hscroll', checkTone);
+	window.addEventListener('scroll', checkTone, { passive: true });
+</script>
+
+<style>
+	.nav {
+		position: fixed;
+		inset: 0 0 auto 0;
+		height: var(--nav-h);
+		padding: 0 var(--pad);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		z-index: 60;
+		color: var(--ink);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		text-decoration: none;
+	}
+	@media (min-width: 900px) {
+		.nav[data-dark] .brand {
+			color: var(--paper);
+		}
+	}
+	.brand {
+		transition: color 0.3s;
+	}
+	.brand__name {
+		font-family: var(--f-display);
+		font-size: 1.2rem;
+		letter-spacing: -0.01em;
+	}
+	.brand__name em {
+		font-style: italic;
+		font-weight: 300;
+	}
+
+	ul {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		list-style: none;
+		margin: 0;
+		padding: 0.35rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--paper) 94%, transparent);
+		border: var(--rule);
+	}
+	ul a {
+		display: flex;
+		align-items: baseline;
+		gap: 0.35rem;
+		padding: 0.5rem 0.95rem;
+		border-radius: 999px;
+		font-size: 0.9rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background 0.25s,
+			color 0.25s;
+	}
+	ul a small {
+		font-size: 0.62rem;
+		color: var(--ink-3);
+	}
+	ul a:hover {
+		background: var(--paper-2);
+	}
+	ul a[aria-current='page'] {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	ul a[aria-current='page'] small {
+		color: var(--gold);
+	}
+	.nav__cta a {
+		background: var(--leather);
+		color: var(--paper);
+	}
+	.nav__cta a:hover {
+		background: var(--leather-2);
+	}
+
+	.nav__toggle {
+		display: none;
+	}
+
+	@media (max-width: 899px) {
+		.nav {
+			background: var(--paper);
+			border-bottom: var(--rule);
+		}
+		.nav__toggle {
+			display: grid;
+			gap: 6px;
+			width: 44px;
+			height: 44px;
+			place-content: center;
+			background: none;
+			border: 0;
+			cursor: pointer;
+			color: inherit;
+		}
+		.nav__toggle span:not(.sr-only) {
+			display: block;
+			width: 24px;
+			height: 1.5px;
+			background: currentColor;
+			transition: transform 0.3s;
+		}
+		.is-open .nav__toggle span:nth-of-type(2) {
+			transform: translateY(3.75px) rotate(45deg);
+		}
+		.is-open .nav__toggle span:nth-of-type(3) {
+			transform: translateY(-3.75px) rotate(-45deg);
+		}
+		ul {
+			position: fixed;
+			top: var(--nav-h);
+			left: 0;
+			right: 0;
+			flex-direction: column;
+			align-items: stretch;
+			border-radius: 0;
+			padding: 1rem var(--pad) 2rem;
+			background: var(--paper);
+			border: 0;
+			border-bottom: var(--rule);
+			transform: translateY(-120%);
+			transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+		}
+		.is-open ul {
+			transform: none;
+		}
+		ul a {
+			font-family: var(--f-display);
+			font-size: 2rem;
+			padding: 0.6rem 0;
+			border-radius: 0;
+			background: none !important;
+			color: var(--ink) !important;
+		}
+		ul a[aria-current='page'] {
+			color: var(--leather) !important;
+		}
+		.nav__cta a {
+			color: var(--leather) !important;
+		}
+	}
+</style>

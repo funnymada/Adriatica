@@ -1,0 +1,191 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const {
+	title,
+	description = 'Legatoria Adriatica S.R.L. — legatoria industriale e artigianale a Pesaro. Brossure, cartonati, cucitura filo refe e nobilitazioni per editori e tipografie.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="it" class="is-loading">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#f1ebdf" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter+Tight:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title} — Legatoria Adriatica</title>
+	</head>
+	<body>
+		<!-- Loader: copre il sito finché font, script, immagini e scena 3D non sono pronti -->
+		<div class="loader" data-loader role="status" aria-live="polite">
+			<div class="loader__inner">
+				<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" class="loader__logo">
+					<rect x="7" y="5" width="26" height="30" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+					<path d="M11 5v30" stroke="currentColor" stroke-width="1.5"></path>
+					<path d="M16 15c3-2 6 2 9 0s4-1 5 0M16 20c3-2 6 2 9 0s4-1 5 0" fill="none" stroke="currentColor" stroke-width="1.2"></path>
+				</svg>
+				<p class="loader__name">Legatoria <em>Adriatica</em></p>
+				<p class="loader__count"><span data-loader-count>0</span><small>%</small></p>
+				<div class="loader__bar"><span data-loader-bar></span></div>
+				<p class="sr-only">Caricamento del sito…</p>
+			</div>
+		</div>
+		<noscript><style>.loader { display: none !important; } html { overflow: auto !important; }</style></noscript>
+
+		<a class="skip" href="#main">Vai al contenuto</a>
+		<Nav />
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<!-- Avanzamento orizzontale -->
+		<div class="hud" aria-hidden="true">
+			<div class="hud__bar"><span data-progress></span></div>
+			<div class="hud__hint" data-hint>
+				Scorri <span class="hud__arrow">→</span>
+			</div>
+		</div>
+
+		<script>
+			import '../scripts/horizontal.ts';
+		</script>
+	</body>
+</html>
+
+<style>
+	.skip {
+		position: fixed;
+		left: 1rem;
+		top: -4rem;
+		z-index: 200;
+		background: var(--ink);
+		color: var(--paper);
+		padding: 0.6rem 1rem;
+		border-radius: 0.4rem;
+	}
+	.skip:focus {
+		top: 1rem;
+	}
+
+	.hud {
+		position: fixed;
+		left: var(--pad);
+		right: var(--pad);
+		bottom: 1.4rem;
+		z-index: 50;
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		pointer-events: none;
+		color: var(--ink);
+		transition: color 0.3s;
+	}
+	.hud__bar {
+		flex: 1;
+		height: 1px;
+		background: color-mix(in srgb, currentColor 25%, transparent);
+		position: relative;
+	}
+	.hud__bar span {
+		position: absolute;
+		inset: 0;
+		background: currentColor;
+		transform-origin: left;
+		transform: scaleX(0);
+	}
+	:global(html[data-dark]) .hud {
+		color: var(--paper);
+	}
+	.hud__hint {
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.hud__arrow {
+		display: inline-block;
+		animation: nudge 1.6s ease-in-out infinite;
+	}
+	@keyframes nudge {
+		50% {
+			transform: translateX(6px);
+		}
+	}
+	/* LOADER */
+	:global(html.is-loading) {
+		overflow: hidden;
+	}
+	.loader {
+		position: fixed;
+		inset: 0;
+		z-index: 500;
+		display: grid;
+		place-items: center;
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.loader__inner {
+		width: min(22rem, 80vw);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+	}
+	.loader__logo {
+		color: var(--gold);
+	}
+	.loader__name {
+		font-family: var(--f-display);
+		font-size: 1.3rem;
+	}
+	.loader__name em {
+		font-style: italic;
+		font-weight: 300;
+	}
+	.loader__count {
+		font-family: var(--f-display);
+		font-size: clamp(4rem, 12vw, 8rem);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.04em;
+	}
+	.loader__count small {
+		font-size: 0.35em;
+		color: var(--gold);
+		margin-left: 0.1em;
+	}
+	.loader__bar {
+		width: 100%;
+		height: 1px;
+		background: color-mix(in srgb, var(--paper) 20%, transparent);
+	}
+	.loader__bar span {
+		display: block;
+		height: 100%;
+		background: var(--gold);
+		transform-origin: left;
+		transform: scaleX(0);
+	}
+
+	@media (max-width: 899px) {
+		.hud {
+			display: none;
+		}
+	}
+</style>

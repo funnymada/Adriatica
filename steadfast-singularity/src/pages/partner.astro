@@ -1,0 +1,391 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HorizontalScroll from '../components/HorizontalScroll.astro';
+import Panel from '../components/Panel.astro';
+import Figure from '../components/Figure.astro';
+import ContactPanel from '../components/ContactPanel.astro';
+
+const categories = [
+	{
+		t: 'Case editrici',
+		d: 'Narrativa, saggistica, scolastica e libri illustrati. Seguiamo le uscite in calendario e le ristampe, con standard costanti nel tempo.',
+		motif: 'stack',
+	},
+	{
+		t: 'Tipografie',
+		d: 'Siamo il reparto di legatoria di molte tipografie: ricevere i fogli stampati e restituire il prodotto finito, nei tempi concordati.',
+		motif: 'press',
+	},
+	{
+		t: 'Agenzie e studi grafici',
+		d: 'Cataloghi, book aziendali, portfolio. Aiutiamo a scegliere legatura e finiture già in fase di progetto, con campioni in bianco.',
+		motif: 'foil',
+	},
+	{
+		t: 'Fornitori',
+		d: 'Cartiere, produttori di colle, tele e lamine: materiali selezionati che conosciamo e di cui ci fidiamo.',
+		motif: 'thread',
+	},
+] as const;
+
+const steps = [
+	{ t: 'Brief', d: 'Formato, tiratura, carta, legatura e tempi. Ci bastano poche informazioni per iniziare.' },
+	{ t: 'Campione', d: 'Su richiesta realizziamo un menabò in bianco per verificare spessore, apertura e resa.' },
+	{ t: 'Produzione', d: 'Pianifichiamo con la tipografia, lavoriamo e controlliamo il prodotto a ogni fase.' },
+	{ t: 'Consegna', d: 'Confezionato e imballato, consegnato a magazzino, distributore o direttamente al cliente.' },
+];
+
+// TODO: sostituire con i loghi reali dei partner (file in /public/partner/*.svg)
+const logos = Array.from({ length: 12 }, (_, i) => `Partner ${String(i + 1).padStart(2, '0')}`);
+---
+
+<Layout title="I nostri partner" description="I partner di Legatoria Adriatica: case editrici, tipografie, agenzie e fornitori con cui lavoriamo in filiera.">
+	<HorizontalScroll mode="vertical">
+		<!-- HERO -->
+		<Panel width="100vw" class="p-hero" label="I nostri partner">
+			<p class="eyebrow" data-reveal>I nostri partner</p>
+			<h1>
+				<span data-split="chars">Un libro</span>
+				<span data-split="chars" data-delay="0.1">non si fa</span>
+				<span data-split="chars" data-delay="0.2" class="serif-it">da soli.</span>
+			</h1>
+			<p class="lead p-hero__lead" data-reveal data-delay="0.4">
+				Editori, tipografie, agenzie e fornitori: una filiera di persone che lavorano bene insieme. Ecco con chi
+				costruiamo ogni progetto.
+			</p>
+			<svg class="p-hero__knot" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1.2" data-spin="-120" aria-hidden="true">
+				<circle cx="110" cy="110" r="80"></circle>
+				<circle cx="190" cy="110" r="80"></circle>
+				<circle cx="150" cy="180" r="80"></circle>
+				<circle cx="150" cy="133" r="4" fill="currentColor"></circle>
+			</svg>
+		</Panel>
+
+		<!-- CATEGORIE -->
+		<Panel width="210vw" tone="paper2" class="cats" label="Con chi lavoriamo">
+			<header class="cats__head">
+				<p class="eyebrow" data-reveal>Con chi lavoriamo</p>
+				<h2 data-split="words">Quattro famiglie, <em class="serif-it">una filiera.</em></h2>
+			</header>
+			<ol class="cats__list">
+				{
+					categories.map((c, i) => (
+						<li class="cat" data-speed={(0.04 * (i + 1)).toFixed(2)}>
+							<div class="cat__fig">
+								<Figure motif={c.motif} tone={i % 2 ? 'leather' : 'paper'} alt={c.t} />
+							</div>
+							<div class="cat__body">
+								<span class="cat__n">0{i + 1}</span>
+								<h3 data-split="chars">{c.t}</h3>
+								<p data-reveal>{c.d}</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</Panel>
+
+		<!-- LOGHI -->
+		<Panel width="140vw" class="logos" label="Alcuni partner">
+			<header class="logos__head">
+				<p class="eyebrow" data-reveal>Alcuni nomi</p>
+				<h2 data-split="words">Chi ci ha <em class="serif-it">dato fiducia.</em></h2>
+				<p class="lead" data-reveal>Una selezione di realtà con cui collaboriamo.</p>
+			</header>
+			<ul class="logos__grid">
+				{
+					logos.map((l, i) => (
+						<li data-reveal data-delay={((i % 4) * 0.06).toFixed(2)}>
+							<span class="logos__mark" aria-hidden="true">
+								{['◐', '✦', '◇', '❋', '▲', '●'][i % 6]}
+							</span>
+							<span>{l}</span>
+						</li>
+					))
+				}
+			</ul>
+		</Panel>
+
+		<!-- COME LAVORIAMO -->
+		<Panel width="150vw" tone="leather" class="how" label="Come lavoriamo insieme">
+			<p class="how__giant" aria-hidden="true" data-speed="-0.3" data-marquee>
+				Insieme, <em class="serif-it">passo dopo passo</em>
+			</p>
+			<ol class="how__steps">
+				{
+					steps.map((s, i) => (
+						<li data-reveal data-delay={(i * 0.06).toFixed(2)}>
+							<span class="how__n">{String(i + 1).padStart(2, '0')}</span>
+							<h3>{s.t}</h3>
+							<p>{s.d}</p>
+						</li>
+					))
+				}
+			</ol>
+		</Panel>
+
+		<!-- DIVENTA PARTNER -->
+		<Panel width="90vw" class="join" label="Diventa partner">
+			<div class="join__copy">
+				<p class="eyebrow" data-reveal>Diventa partner</p>
+				<h2 data-split="words">Sei una tipografia <em class="serif-it">o un editore?</em></h2>
+				<p class="lead" data-reveal>
+					Cerchiamo collaborazioni continuative con chi ha a cuore la qualità del prodotto finito. Scrivici: ti
+					raccontiamo come lavoriamo e cosa possiamo fare per te.
+				</p>
+				<a class="btn btn--solid" href="#contatti" data-reveal>Scrivici <span class="arrow">→</span></a>
+			</div>
+			<div class="join__fig">
+				<Figure motif="box" tone="sea" caption="Pronto per la consegna" />
+			</div>
+		</Panel>
+
+		<ContactPanel next={{ href: '/', label: 'Home' }} />
+	</HorizontalScroll>
+</Layout>
+
+<style>
+	:global(.p-hero) {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1.6rem;
+	}
+	:global(.p-hero) h1 {
+		font-size: clamp(4rem, min(10vw, 17vh), 12rem);
+		line-height: 0.88;
+		letter-spacing: -0.045em;
+		display: flex;
+		flex-direction: column;
+	}
+	:global(.p-hero) h1 .serif-it {
+		color: var(--leather);
+		padding-left: 1.2em;
+	}
+	.p-hero__lead {
+		margin-left: 45vw;
+	}
+	.p-hero__knot {
+		position: absolute;
+		right: 6vw;
+		top: 16vh;
+		width: clamp(180px, 24vw, 380px);
+		color: var(--leather);
+	}
+
+	:global(.cats) {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 4vw;
+		align-items: center;
+	}
+	:global(.cats) h2 {
+		font-size: clamp(3rem, 5vw, 5.5rem);
+		margin-top: 1rem;
+	}
+	:global(.cats) h2 em {
+		color: var(--leather);
+	}
+	.cats__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 5rem 4vw;
+	}
+	.cat {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2vw;
+		align-items: end;
+		height: 48vh;
+	}
+	.cat__fig {
+		height: 100%;
+	}
+	.cat__body {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.cat__n {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--leather);
+	}
+	.cat h3 {
+		font-size: clamp(2rem, 3vw, 3.2rem);
+	}
+	.cat p {
+		color: var(--ink-2);
+		font-size: 0.95rem;
+	}
+
+	:global(.logos) {
+		display: grid;
+		grid-template-columns: 28vw 1fr;
+		gap: 5vw;
+		align-items: center;
+	}
+	.logos__head {
+		display: flex;
+		flex-direction: column;
+		gap: 1.4rem;
+	}
+	:global(.logos) h2 {
+		font-size: clamp(3rem, 5vw, 5.5rem);
+	}
+	:global(.logos) h2 em {
+		color: var(--leather);
+	}
+	.logos__grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		border-top: var(--rule);
+		border-left: var(--rule);
+	}
+	.logos__grid li {
+		height: 21vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		border-right: var(--rule);
+		border-bottom: var(--rule);
+		font-family: var(--f-display);
+		font-size: 1.3rem;
+		color: var(--ink-3);
+		transition:
+			background 0.3s,
+			color 0.3s;
+	}
+	.logos__grid li:hover {
+		background: var(--paper-2);
+		color: var(--ink);
+	}
+	.logos__mark {
+		color: var(--leather);
+	}
+
+	:global(.how) {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 5rem;
+	}
+	.how__giant {
+		white-space: nowrap;
+		font-family: var(--f-display);
+		font-size: clamp(6rem, 24vh, 18rem);
+		line-height: 1;
+		letter-spacing: -0.05em;
+		padding-left: 6vw;
+	}
+	.how__giant em {
+		color: #e9c991;
+	}
+	.how__steps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 4vw;
+	}
+	.how__steps li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+		border-top: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
+		padding-top: 1.2rem;
+	}
+	.how__n {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #e9c991;
+	}
+	:global(.how) h3 {
+		font-size: 2rem;
+	}
+	:global(.how) p {
+		color: color-mix(in srgb, var(--paper) 78%, transparent);
+	}
+
+	:global(.join) {
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: 4vw;
+		align-items: center;
+	}
+	.join__copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.5rem;
+	}
+	:global(.join) h2 {
+		font-size: clamp(2.8rem, 5vw, 5.5rem);
+	}
+	:global(.join) h2 em {
+		color: var(--leather);
+	}
+	.join__fig {
+		height: 65vh;
+	}
+
+	@media (max-width: 899px) {
+		:global(.p-hero) {
+			min-height: 85svh;
+		}
+		.p-hero__lead {
+			margin-left: 0;
+		}
+		.p-hero__knot {
+			position: relative;
+			right: auto;
+			top: auto;
+			width: 160px;
+			align-self: flex-end;
+		}
+		:global(.cats),
+		:global(.logos),
+		:global(.join) {
+			grid-template-columns: 1fr;
+		}
+		.cats__list {
+			grid-template-columns: 1fr;
+			gap: 3rem;
+		}
+		.cat {
+			height: auto;
+			grid-template-columns: 1fr;
+		}
+		.logos__grid {
+			grid-template-columns: 1fr 1fr;
+		}
+		.logos__grid li {
+			height: 6.5rem;
+			font-size: 1rem;
+		}
+		:global(.how) {
+			overflow: hidden;
+			gap: 3rem;
+		}
+		.how__giant {
+			font-size: 5rem;
+			padding-left: 0;
+		}
+		.how__steps {
+			grid-template-columns: 1fr;
+			padding: 0;
+			gap: 2rem;
+		}
+		.join__fig {
+			height: auto;
+		}
+	}
+</style>
