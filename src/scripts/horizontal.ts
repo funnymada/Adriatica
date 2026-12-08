@@ -60,13 +60,6 @@ function st(el: Element, extra: ScrollTrigger.Vars = {}, edge = 0.88): ScrollTri
 		: { trigger: el, start: `top ${pct}`, ...extra };
 }
 
-/** Animazioni del primo schermo: restano in pausa finché il loader non esce. */
-const introTweens: gsap.core.Animation[] = [];
-const hold = <T extends gsap.core.Animation>(tw: T) => {
-	if (!tw.scrollTrigger) introTweens.push(tw.pause(0));
-	return tw;
-};
-
 const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(sel));
 const panelOf = (el: HTMLElement) => (el.closest('.panel') as HTMLElement) ?? el.parentElement!;
 
@@ -82,7 +75,7 @@ function initAnimations() {
 			linesClass: 'split-line',
 		});
 		const targets = type === 'lines' ? split.lines : type === 'words' ? split.words : split.chars;
-		hold(gsap.from(targets, {
+		gsap.from(targets, {
 			yPercent: 115,
 			rotate: type === 'chars' ? 7 : 0,
 			duration: 1.15,
@@ -90,22 +83,22 @@ function initAnimations() {
 			stagger: type === 'chars' ? 0.022 : type === 'words' ? 0.05 : 0.09,
 			delay: Number(el.dataset.delay || 0),
 			scrollTrigger: st(el, once),
-		}));
+		});
 	});
 
 	$$('[data-reveal]').forEach((el) => {
-		hold(gsap.from(el, {
+		gsap.from(el, {
 			y: 44,
 			autoAlpha: 0,
 			duration: 1.1,
 			ease: 'power3.out',
 			delay: Number(el.dataset.delay || 0),
 			scrollTrigger: st(el, once),
-		}));
+		});
 	});
 
 	$$('[data-clip]').forEach((el) => {
-		hold(gsap.fromTo(
+		gsap.fromTo(
 			el,
 			{ clipPath: 'inset(0% 100% 0% 0%)' },
 			{
@@ -114,7 +107,7 @@ function initAnimations() {
 				ease: 'expo.inOut',
 				scrollTrigger: st(el, once, 0.82),
 			},
-		));
+		);
 	});
 
 	// Parallasse: in orizzontale sposta su X, in verticale su Y
@@ -276,62 +269,29 @@ function init() {
 	}
 }
 
-/* ---------- Loader: aspetta font, risorse della pagina e scena 3D ---------- */
-const loader = document.querySelector<HTMLElement>('[data-loader]');
-const countEl = document.querySelector<HTMLElement>('[data-loader-count]');
-const barEl = document.querySelector<HTMLElement>('[data-loader-bar]');
+/* ---------- Avvio ----------
+ * Niente loader: la pagina si vede subito. Lo script e' un modulo (quindi
+ * differito, con il DOM gia' pronto) e costruisce scroll e animazioni al volo.
+ * I webfont arrivano dopo, con font-display:swap: quando sono pronti le
+ * misure dei testi cambiano, percio' si ricalcolano i trigger.
+ */
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const once = (ev: string) => new Promise((r) => window.addEventListener(ev, r, { once: true }));
 
-const steps: Promise<unknown>[] = [
-	(document as any).fonts?.ready ?? Promise.resolve(),
-	document.readyState === 'complete' ? Promise.resolve() : once('load'),
-	document.querySelector('[data-book]') ? once('book:ready') : Promise.resolve(),
-	wait(900), // durata minima, così il loader non "lampeggia"
-];
+function start() {
+	// Il browser ripristinerebbe la posizione di scroll: con le sezioni
+	// "pinnate" conviene ripartire dall'alto, a meno di un'ancora esplicita.
+	if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+	if (!location.hash) window.scrollTo(0, 0);
 
-const shown = { v: 0 };
-const showProgress = (p: number, duration = 0.6) =>
-	gsap.to(shown, {
-		v: p * 100,
-		duration,
-		ease: 'power2.out',
-		overwrite: true,
-		onUpdate: () => {
-			if (countEl) countEl.textContent = String(Math.round(shown.v));
-			if (barEl) barEl.style.transform = `scaleX(${shown.v / 100})`;
-		},
-	});
+	init();
+	// Stato, non solo evento: chi si monta dopo (es. la scena 3D, caricata
+	// in idle) non puo' "perdere" il segnale perche' lo trova gia' scritto.
+	document.documentElement.dataset.ready = '';
+	window.dispatchEvent(new Event('site:ready'));
 
-let done = 0;
-steps.forEach((s) => s.then(() => showProgress(++done / (steps.length + 1))));
-lenis.stop();
-window.scrollTo(0, 0);
+	const fonts: Promise<unknown> = (document as any).fonts?.ready ?? Promise.resolve();
+	Promise.race([fonts, wait(2500)]).then(() => ScrollTrigger.refresh());
+}
 
-Promise.race([Promise.all(steps), wait(12000)]).then(async () => {
-	document.documentElement.classList.remove('is-loading');
-	init(); // costruisce scroll e animazioni dietro al loader, a layout già stabile
-	await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-	ScrollTrigger.refresh();
-	await showProgress(1, 0.4);
-
-	const finish = () => {
-		introTweens.forEach((t) => t.play());
-		window.dispatchEvent(new Event('site:ready'));
-	};
-	if (!loader) {
-		finish();
-		lenis.start();
-		return;
-	}
-	gsap
-		.timeline({
-			onComplete: () => {
-				loader.remove();
-				lenis.start();
-			},
-		})
-		.to(loader.firstElementChild, { autoAlpha: 0, y: -24, duration: 0.45, ease: 'power2.in' })
-		.to(loader, { yPercent: -100, duration: 1, ease: 'expo.inOut' })
-		.add(finish, '-=0.55');
-});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+else start();

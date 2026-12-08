@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import HorizontalScroll from '../components/HorizontalScroll.astro';
 import Panel from '../components/Panel.astro';
 import Figure from '../components/Figure.astro';
-import ContactPanel from '../components/ContactPanel.astro';
 
 const categories = [
 	{
@@ -139,8 +138,6 @@ const logos = Array.from({ length: 12 }, (_, i) => `Partner ${String(i + 1).padS
 				<Figure motif="box" tone="sea" caption="Pronto per la consegna" />
 			</div>
 		</Panel>
-
-		<ContactPanel next={{ href: '/', label: 'Home' }} />
 	</HorizontalScroll>
 </Layout>
 

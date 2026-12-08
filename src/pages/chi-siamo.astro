@@ -1,0 +1,257 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HorizontalScroll from '../components/HorizontalScroll.astro';
+import Panel from '../components/Panel.astro';
+import Figure from '../components/Figure.astro';
+import { azienda, maps } from '../data/site';
+---
+
+<Layout title="Chi siamo" description="Chi siamo: Legatoria Adriatica, laboratorio di legatoria a Pesaro tra mestiere artigiano e produzione industriale.">
+	<HorizontalScroll mode="vertical">
+		<!-- HERO -->
+		<Panel width="100vw" class="about-hero" label="Chi siamo">
+			<div class="about-hero__copy">
+				<p class="eyebrow" data-reveal>Chi siamo</p>
+				<h1>
+					<span data-split="chars">Mani,</span>
+					<span data-split="chars" data-delay="0.1">macchine</span>
+					<span data-split="chars" data-delay="0.2" class="serif-it">e mestiere.</span>
+				</h1>
+			</div>
+			<div class="about-hero__side">
+				<p class="lead" data-reveal data-delay="0.35">
+					Legatoria Adriatica è un laboratorio di legatoria a Pesaro, sulla costa marchigiana. Trasformiamo fogli
+					stampati in libri, cataloghi e riviste per editori, tipografie e aziende.
+				</p>
+				<div class="about-hero__fig">
+					<Figure motif="hands" tone="leather" caption="Il banco del legatore" />
+				</div>
+			</div>
+		</Panel>
+
+		<!-- DOVE SIAMO -->
+		<Panel width="150vw" class="where" label="Dove siamo">
+			<div class="where__copy">
+				<p class="eyebrow" data-reveal>Dove siamo</p>
+				<h2 data-split="chars">{azienda.city}</h2>
+				<p class="where__coord" data-reveal>{maps.coordLabel}</p>
+				<p class="lead" data-reveal>
+					A pochi minuti dall’A14 e dal mare. Facile da raggiungere per corrieri, fornitori e per chi vuole vedere
+					un campione dal vivo.
+				</p>
+				<dl class="where__info" data-reveal data-delay="0.1">
+					<div>
+						<dt>Sede e laboratorio</dt>
+						<dd>{azienda.legalName}<br />{azienda.addressLine}</dd>
+					</div>
+					<div>
+						<dt>Orari</dt>
+						<dd>{azienda.hours}</dd>
+					</div>
+				</dl>
+				<div class="where__ctas" data-reveal data-delay="0.15">
+					<a class="btn btn--solid" href={maps.directionsUrl} target="_blank" rel="noopener">
+						Indicazioni stradali <span class="arrow">→</span>
+					</a>
+					<a class="btn" href={maps.placeUrl} target="_blank" rel="noopener">Apri in Google Maps ↗</a>
+				</div>
+			</div>
+			<svg class="where__sketch" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+				<!-- costa stilizzata: da nord-ovest a sud-est, mare a nord-est -->
+				<path class="where__sea" d="M0 0H400V330C350 315 315 285 270 262S190 222 150 190 70 120 0 96Z"></path>
+				<path d="M0 96C70 120 110 158 150 190S225 239 270 262 350 315 400 330" stroke="currentColor" stroke-width="1.4"></path>
+				{[0, 1, 2, 3, 4].map((i) => (
+					<path d={`M${150 + i * 45} ${60 + i * 34}c10-6 20 6 30 0s20-6 30 0`} stroke="currentColor" stroke-opacity=".35" />
+				))}
+				<text x="385" y="40" text-anchor="end" fill="currentColor" fill-opacity=".5" font-family="Inter Tight, sans-serif" font-size="11" letter-spacing="3">MARE ADRIATICO</text>
+				<text x="128" y="204" text-anchor="end" fill="currentColor" fill-opacity=".6" font-family="Inter Tight, sans-serif" font-size="10" letter-spacing="2">PESARO</text>
+				<circle cx="160" cy="245" r="7" fill="var(--leather)"></circle>
+				<circle cx="160" cy="245" r="20" stroke="var(--leather)" class="where__pulse"></circle>
+				<text x="150" y="290" text-anchor="middle" fill="currentColor" font-family="Fraunces, serif" font-style="italic" font-size="20">Legatoria Adriatica</text>
+			</svg>
+
+			<!-- Mappa reale: embed di Google Maps sulle coordinate della sede (nessuna chiave API) -->
+			<figure class="where__map" data-reveal data-delay="0.1">
+				<div class="where__frame">
+					<iframe
+						src={maps.embedUrl}
+						title={`Mappa della sede di ${azienda.legalName} a ${azienda.city}`}
+						loading="lazy"
+						referrerpolicy="no-referrer-when-downgrade"
+						allowfullscreen
+					></iframe>
+				</div>
+				<figcaption>
+					<span>{azienda.legalName} — {azienda.addressLine}</span>
+					<a href={maps.placeUrl} target="_blank" rel="noopener">Ingrandisci ↗</a>
+				</figcaption>
+			</figure>
+		</Panel>
+	</HorizontalScroll>
+</Layout>
+
+<style>
+	:global(.about-hero) {
+		display: grid;
+		grid-template-columns: 1.15fr 1fr;
+		gap: 4vw;
+		align-items: center;
+	}
+	:global(.about-hero) h1 {
+		font-size: clamp(4rem, min(10vw, 18vh), 12rem);
+		line-height: 0.88;
+		letter-spacing: -0.045em;
+		display: flex;
+		flex-direction: column;
+		margin-top: 1.5rem;
+	}
+	:global(.about-hero) h1 .serif-it {
+		color: var(--leather);
+	}
+	.about-hero__side {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 2rem;
+	}
+	.about-hero__fig {
+		height: 50vh;
+	}
+
+	:global(.where) {
+		display: grid;
+		grid-template-columns: 1fr 0.72fr 1.15fr;
+		gap: 4vw;
+		align-items: center;
+	}
+	.where__copy {
+		display: flex;
+		flex-direction: column;
+		gap: 1.2rem;
+	}
+	:global(.where) h2 {
+		font-size: clamp(4rem, 9vw, 10rem);
+		letter-spacing: -0.05em;
+	}
+	.where__coord {
+		font-family: var(--f-display);
+		font-style: italic;
+		font-size: 1.4rem;
+		color: var(--leather);
+	}
+	.where__info {
+		margin: 0.4rem 0 0;
+		display: grid;
+		gap: 1.2rem;
+		border-top: var(--rule);
+		padding-top: 1.4rem;
+	}
+	.where__info dt {
+		font-size: 0.72rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--leather);
+		margin-bottom: 0.3rem;
+	}
+	.where__info dd {
+		margin: 0;
+		color: var(--ink-2);
+	}
+	.where__ctas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 0.4rem;
+	}
+
+	/* mappa illustrata: la costa adriatica */
+	.where__sketch {
+		width: 100%;
+		max-height: 60vh;
+		color: var(--ink);
+	}
+	.where__sea {
+		fill: color-mix(in srgb, var(--sea) 12%, transparent);
+	}
+	.where__pulse {
+		transform-origin: 160px 245px;
+		animation: pulse 2.4s ease-out infinite;
+	}
+	@keyframes pulse {
+		from {
+			transform: scale(0.4);
+			opacity: 1;
+		}
+		to {
+			transform: scale(2.2);
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.where__pulse {
+			animation: none;
+		}
+	}
+
+	/* mappa reale */
+	.where__map {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.where__frame {
+		position: relative;
+		border: var(--rule);
+		background: color-mix(in srgb, var(--sea) 8%, transparent);
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		max-height: 66vh;
+	}
+	.where__frame iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		/* tono caldo, in linea con la palette carta/cuoio del sito */
+		filter: saturate(0.8) contrast(1.03) sepia(0.14);
+	}
+	.where__map figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.2rem;
+		align-items: baseline;
+		font-size: 0.78rem;
+		color: var(--ink-2);
+	}
+	.where__map figcaption a {
+		margin-left: auto;
+		white-space: nowrap;
+		text-decoration-color: color-mix(in srgb, var(--leather) 60%, transparent);
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 899px) {
+		:global(.about-hero),
+		:global(.where) {
+			grid-template-columns: 1fr;
+		}
+		:global(.where) {
+			gap: 2.5rem;
+		}
+		.where__sketch {
+			max-height: 42vh;
+		}
+		.where__frame {
+			aspect-ratio: 1 / 1;
+			max-height: none;
+		}
+		.where__map figcaption a {
+			margin-left: 0;
+		}
+		.about-hero__fig {
+			height: auto;
+		}
+	}
+</style>

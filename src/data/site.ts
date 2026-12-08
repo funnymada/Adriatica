@@ -1,7 +1,80 @@
 /**
- * Contenuti del sito. Testi scritti come base: da verificare con l'azienda
+ * Contenuti e dati del sito: unica fonte di verita'.
+ * I testi sono scritti come base, da verificare con l'azienda
  * (servizi effettivamente offerti, macchinari, dati di contatto).
  */
+
+/* -------------------------------------------------------------------------- */
+/*  Azienda e contatti                                                        */
+/* -------------------------------------------------------------------------- */
+
+/** Coordinate della sede, dal link Google Maps fornito dal cliente. */
+const LAT = 43.9175553;
+const LNG = 12.8590254;
+
+export interface Azienda {
+	name: string;
+	legalName: string;
+	street: string;
+	city: string;
+	province: string;
+	region: string;
+	country: string;
+	addressLine: string;
+	email: string;
+	/** Vuoto finche' l'azienda non lo fornisce: i blocchi che lo usano si nascondono. */
+	phone: string;
+	/** Vuoto finche' l'azienda non la fornisce. */
+	vat: string;
+	hours: string;
+}
+
+export const azienda: Azienda = {
+	name: 'Legatoria Adriatica',
+	legalName: 'Legatoria Adriatica S.R.L.',
+	// TODO: chiedere all'azienda via e civico, CAP, telefono, email e P.IVA reali.
+	street: '',
+	city: 'Pesaro',
+	province: 'PU',
+	region: 'Marche',
+	country: 'Italia',
+	/** Riga di indirizzo da mostrare finche' non abbiamo via e civico. */
+	addressLine: 'Pesaro (PU) — Marche, Italia',
+	email: 'info@legatoriaadriatica.it',
+	phone: '',
+	vat: '',
+	hours: 'Lun – Ven · 8:00 – 12:30 / 14:00 – 18:00',
+};
+
+export const maps = {
+	lat: LAT,
+	lng: LNG,
+	/** Coordinate in gradi e minuti, per la didascalia editoriale. */
+	coordLabel: '43°55′ N — 12°51′ E',
+	/** Scheda del luogo su Google Maps (link fornito dal cliente). */
+	placeUrl:
+		'https://www.google.com/maps/place/Legatoria+Adriatica+S.R.L./@43.9175591,12.8564505,17z/data=!4m6!3m5!1s0x132d1feaa113c411:0xfbe518830d49d2aa!8m2!3d43.9175553!4d12.8590254',
+	/** Indicazioni stradali verso la sede. */
+	directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${LAT},${LNG}`,
+	/** Mappa incorporabile in iframe: non richiede chiave API. */
+	embedUrl: `https://maps.google.com/maps?q=${LAT},${LNG}&z=16&hl=it&output=embed`,
+} as const;
+
+/* -------------------------------------------------------------------------- */
+/*  Navigazione                                                               */
+/* -------------------------------------------------------------------------- */
+
+/** Pagine del sito: usate dalla nav in alto e dal footer. */
+export const navLinks = [
+	{ href: '/', label: 'Home' },
+	{ href: '/chi-siamo', label: 'Chi siamo' },
+	{ href: '/lavorazioni', label: 'Lavorazioni' },
+	{ href: '/partner', label: 'Partner' },
+] as const;
+
+/* -------------------------------------------------------------------------- */
+/*  Lavorazioni                                                               */
+/* -------------------------------------------------------------------------- */
 
 export type Motif = 'stack' | 'thread' | 'spine' | 'foil' | 'press' | 'fold' | 'spiral' | 'box' | 'hands';
 

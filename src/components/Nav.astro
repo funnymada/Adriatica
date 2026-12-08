@@ -1,10 +1,6 @@
 ---
-const links = [
-	{ href: '/', label: 'Home' },
-	{ href: '/chi-siamo', label: 'Chi siamo' },
-	{ href: '/lavorazioni', label: 'Lavorazioni' },
-	{ href: '/partner', label: 'Partner' },
-];
+import { navLinks as links } from '../data/site';
+
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
@@ -62,10 +58,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 		queued = false;
 		if (!brand || !nav) return;
 		const r = brand.getBoundingClientRect();
-		const panel = document
+		// Pannelli dentro il track, ma anche sezioni fuori dal track (il footer)
+		// che dichiarano il proprio tono con data-tone="dark".
+		const toned = document
 			.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-			.find((el) => el.classList.contains('panel'));
-		const dark = !!panel && /panel--(ink|leather|sea)/.test(panel.className);
+			.find((el) => el.classList.contains('panel') || el.hasAttribute('data-tone'));
+		const dark =
+			!!toned &&
+			(toned.getAttribute('data-tone') === 'dark' ||
+				['panel--ink', 'panel--leather', 'panel--sea'].some((c) => toned.classList.contains(c)));
 		if (nav.hasAttribute('data-dark') === dark) return;
 		nav.toggleAttribute('data-dark', dark);
 		document.documentElement.toggleAttribute('data-dark', dark);

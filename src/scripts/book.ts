@@ -264,11 +264,15 @@ export function mountBook(host: HTMLElement) {
 			wake();
 		});
 	}
-	// l'animazione d'ingresso parte quando il loader se ne va
-	window.addEventListener('site:ready', () => {
+	// L'animazione d'ingresso parte quando il sito e' pronto. La scena viene
+	// montata in idle, quindi "site:ready" puo' essere gia' passato: in quel
+	// caso lo stato e' su <html> e partiamo subito, senza aspettare l'evento.
+	const startIntro = () => {
 		introStarted = true;
 		wake();
-	});
+	};
+	if (document.documentElement.dataset.ready !== undefined) startIntro();
+	else window.addEventListener('site:ready', startIntro, { once: true });
 
 	new IntersectionObserver(([en]) => {
 		visible = en.isIntersecting;

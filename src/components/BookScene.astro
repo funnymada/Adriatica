@@ -1,0 +1,63 @@
+---
+interface Props {
+	class?: string;
+}
+const { class: cls = '' } = Astro.props;
+---
+
+<div class:list={['book', cls]} data-book aria-hidden="true">
+	<canvas></canvas>
+	<div class="book__shadow"></div>
+</div>
+
+<script>
+	/**
+	 * Three.js pesa mezzo megabyte: lo carichiamo con un import dinamico,
+	 * dopo il primo disegno della pagina, cosi' non compete con il rendering.
+	 */
+	const host = document.querySelector<HTMLElement>('[data-book]');
+	if (host) {
+		const idle = (fn: () => void) =>
+			'requestIdleCallback' in window
+				? (window as any).requestIdleCallback(fn, { timeout: 1200 })
+				: setTimeout(fn, 200);
+
+		idle(async () => {
+			const { mountBook } = await import('../scripts/book.ts');
+			// i titoli in copertina sono disegnati su canvas: aspettiamo i font
+			await Promise.race([
+				Promise.all([
+					document.fonts.load('italic 300 150px Fraunces'),
+					document.fonts.load('600 34px "Inter Tight"'),
+				]),
+				new Promise((r) => setTimeout(r, 2000)),
+			]);
+			mountBook(host);
+		});
+	}
+</script>
+
+<style>
+	.book {
+		position: relative;
+		width: 100%;
+		height: 100%;
+	}
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 1;
+	}
+	.book__shadow {
+		position: absolute;
+		left: 20%;
+		right: 20%;
+		bottom: 8%;
+		height: 10%;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgba(40, 25, 10, 0.28), transparent);
+		filter: blur(6px);
+	}
+</style>

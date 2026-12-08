@@ -1,0 +1,152 @@
+/* Hero scroll capannone — isola React per Astro, animata con GSAP ScrollTrigger.
+   La classe radice è .hs-root e non .hs: quest'ultima è già usata dal
+   contenitore dei pannelli (components/HorizontalScroll.astro). */
+.hs-root {
+  /* Token allineati alla palette del sito (styles/global.css):
+     per tornare all'aspetto originale basta rimettere
+     #1a2026, #f2c230 e "Archivo", system-ui, sans-serif. */
+  --hs-steel: var(--ink);
+  --hs-sign: var(--gold);
+  --hs-font: var(--f-body);
+  --hs-display: var(--f-display);
+  position: relative;
+  font-family: var(--hs-font);
+  color: var(--paper);
+}
+.hs-root *, .hs-root *::before, .hs-root *::after { box-sizing: border-box; min-width: 0; }
+
+.hs-stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--hs-steel);
+}
+.hs-photo {
+  position: absolute;
+  inset: 0;
+  background: center 46% / cover no-repeat;
+  transform-origin: 50% 46%;
+  will-change: transform;
+  filter: saturate(0.75) contrast(1.05);
+}
+.hs-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10,13,16,.55) 0, rgba(10,13,16,.1) 30%, rgba(10,13,16,.4) 60%, rgba(10,13,16,.9) 100%);
+}
+.hs-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 60vmin;
+  height: 30vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255,255,255,.55), transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.hs-copy {
+  position: absolute;
+  left: max(5vw, 16px);
+  right: max(5vw, 16px);
+  bottom: clamp(40px, 9vh, 96px);
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.hs-scene { display: grid; gap: 14px; }
+.hs-scene + .hs-scene { margin-top: 28px; }
+
+.hs-h {
+  margin: 0;
+  font-family: var(--hs-display);
+  font-weight: 600;
+  font-size: clamp(40px, 8.4vw, 112px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hs-h2 { font-size: clamp(32px, 5.6vw, 76px); }
+.hs-mk { color: var(--hs-sign); }
+.hs-lead {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.5;
+  color: #dfe5ea;
+}
+.hs-w { display: inline-block; will-change: transform, opacity, filter; }
+
+.hs-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 40px);
+  border-top: 1px solid rgba(255,255,255,.35);
+  padding-top: 18px;
+}
+.hs-num strong {
+  display: block;
+  font-family: var(--hs-display);
+  font-weight: 600;
+  font-size: clamp(30px, 5vw, 64px);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hs-num span { font-size: 15px; color: #cfd7de; }
+
+.hs-cta {
+  justify-self: start;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--hs-sign);
+  color: #14181c;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hs-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.hs-rail {
+  position: absolute;
+  right: max(2.5vw, 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 34vh;
+  background: rgba(255,255,255,.2);
+  border-radius: 3px;
+}
+.hs-rail i {
+  position: absolute;
+  inset: 0;
+  background: var(--hs-sign);
+  border-radius: 3px;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+/* Con animazioni attive: le scene si sovrappongono e le gestisce GSAP.
+   Lo stato iniziale è già nel CSS, così l'HTML renderizzato da Astro non "salta" all'idratazione. */
+@media (prefers-reduced-motion: no-preference) {
+  .hs-scene { position: absolute; left: 0; right: 0; bottom: 0; }
+  .hs-scene + .hs-scene { margin-top: 0; visibility: hidden; opacity: 0; }
+  .hs-h1 { visibility: hidden; }
+}
+
+/* Movimento ridotto: tutto visibile, niente pin, niente effetti */
+@media (prefers-reduced-motion: reduce) {
+  .hs-stage { height: auto; min-height: 100svh; }
+  .hs-copy { position: relative; left: auto; right: auto; bottom: auto; padding: 140px max(5vw, 16px) 64px; }
+  .hs-glow, .hs-rail { display: none; }
+}
+
+@media (max-width: 600px) {
+  .hs-nums { grid-template-columns: 1fr; gap: 10px; }
+  .hs-num strong { font-size: 34px; }
+  .hs-copy { bottom: 36px; }
+  .hs-rail { display: none; }
+}

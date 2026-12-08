@@ -1,0 +1,279 @@
+---
+/**
+ * Footer del sito, presente su tutte le pagine (vedi layouts/Layout.astro).
+ * Sta fuori dal track dello scroll orizzontale: per questo non usa gli
+ * attributi di animazione (data-reveal, data-split, data-marquee), che
+ * funzionano solo sui pannelli dentro <HorizontalScroll>.
+ *
+ * Porta id="contatti": è la destinazione del CTA in nav e dei bottoni
+ * "Parliamone" / "Scrivici" nelle pagine.
+ */
+import { azienda, maps, navLinks, lavorazioni } from '../data/site';
+
+const year = new Date().getFullYear();
+/** Scorciatoie verso le schede della pagina Lavorazioni. */
+const inEvidenza = lavorazioni.slice(0, 5);
+---
+
+<footer class="ft" id="contatti" data-tone="dark" data-footer aria-label="Contatti e informazioni">
+	<div class="ft__top">
+		<div class="ft__brand">
+			<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+				<rect x="7" y="5" width="26" height="30" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+				<path d="M11 5v30" stroke="currentColor" stroke-width="1.5"></path>
+				<path d="M16 15c3-2 6 2 9 0s4-1 5 0M16 20c3-2 6 2 9 0s4-1 5 0" fill="none" stroke="currentColor" stroke-width="1.2"></path>
+			</svg>
+			<p class="ft__name">Legatoria <em>Adriatica</em></p>
+			<p class="ft__claim">
+				Leghiamo libri, cataloghi e riviste per editori, tipografie e aziende. Dalla grande tiratura all'edizione in
+				pochi esemplari.
+			</p>
+		</div>
+
+		<div class="ft__cta">
+			<h2 class="ft__cta-title">Hai un libro <em class="serif-it">da rilegare?</em></h2>
+			<p class="ft__cta-text">
+				Raccontaci tiratura, formato e tipo di legatura: ti rispondiamo con un preventivo e, se serve, con un
+				campione.
+			</p>
+			<a class="btn btn--solid" href={`mailto:${azienda.email}`}>
+				Richiedi un preventivo <span class="arrow">→</span>
+			</a>
+		</div>
+	</div>
+
+	<div class="ft__cols">
+		<section class="ft__col">
+			<h2>Sede e laboratorio</h2>
+			<address>{azienda.legalName}<br />{azienda.addressLine}</address>
+			<p class="ft__coord">{maps.coordLabel}</p>
+			<ul>
+				<li><a href={maps.directionsUrl} target="_blank" rel="noopener">Indicazioni stradali ↗</a></li>
+				<li><a href={maps.placeUrl} target="_blank" rel="noopener">Apri in Google Maps ↗</a></li>
+			</ul>
+		</section>
+
+		<section class="ft__col">
+			<h2>Contatti</h2>
+			<ul>
+				<li><a href={`mailto:${azienda.email}`}>{azienda.email}</a></li>
+				{azienda.phone && (
+					<li><a href={`tel:${azienda.phone.replace(/\s/g, '')}`}>{azienda.phone}</a></li>
+				)}
+			</ul>
+			<p class="ft__hours-label">Orari</p>
+			<p class="ft__hours">{azienda.hours}</p>
+		</section>
+
+		<section class="ft__col">
+			<h2>Lavorazioni</h2>
+			<ul>
+				{inEvidenza.map((l) => (
+					<li><a href={`/lavorazioni#${l.slug}`}>{l.title}</a></li>
+				))}
+				<li><a href="/lavorazioni" class="ft__more">Tutte le lavorazioni →</a></li>
+			</ul>
+		</section>
+
+		<section class="ft__col">
+			<h2>Pagine</h2>
+			<ul>
+				{navLinks.map((l) => (
+					<li><a href={l.href}>{l.label}</a></li>
+				))}
+			</ul>
+		</section>
+	</div>
+
+	<p class="ft__word" aria-hidden="true">{azienda.name}</p>
+
+	<div class="ft__bottom">
+		<span>© {year} {azienda.legalName}</span>
+		<span>{azienda.vat ? `P.IVA ${azienda.vat}` : 'P.IVA — da inserire'}</span>
+		<a href="#main" class="ft__up">Torna su ↑</a>
+	</div>
+</footer>
+
+<style>
+	.ft {
+		position: relative;
+		background-color: var(--ink);
+		background-image: var(--noise);
+		color: var(--paper);
+		padding: clamp(4rem, 9vh, 7rem) var(--pad) 2.5rem;
+		overflow: hidden;
+	}
+
+	/* ---------- riga alta: brand + invito al contatto ---------- */
+	.ft__top {
+		display: grid;
+		grid-template-columns: 1fr 1.1fr;
+		gap: 3rem 5vw;
+		align-items: start;
+		padding-bottom: clamp(2.5rem, 5vh, 4rem);
+		border-bottom: 1px solid color-mix(in srgb, var(--paper) 15%, transparent);
+	}
+	.ft__brand {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+		max-width: 34ch;
+	}
+	.ft__brand svg {
+		color: var(--gold);
+	}
+	.ft__name {
+		font-family: var(--f-display);
+		font-size: 1.5rem;
+		letter-spacing: -0.01em;
+	}
+	.ft__name em {
+		font-style: italic;
+		font-weight: 300;
+	}
+	.ft__claim {
+		font-size: 0.92rem;
+		color: color-mix(in srgb, var(--paper) 70%, transparent);
+	}
+	.ft__cta {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.2rem;
+	}
+	.ft__cta-title {
+		font-size: clamp(2rem, 4vw, 3.4rem);
+	}
+	.ft__cta-title em {
+		color: var(--gold);
+	}
+	.ft__cta-text {
+		font-size: 1rem;
+		color: color-mix(in srgb, var(--paper) 75%, transparent);
+		max-width: 46ch;
+	}
+	.ft__cta .btn {
+		border-color: var(--leather);
+	}
+
+	/* ---------- colonne informative ---------- */
+	.ft__cols {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr 1fr 0.8fr;
+		gap: 2.5rem 4vw;
+		padding: clamp(2.5rem, 5vh, 3.5rem) 0;
+	}
+	.ft__col h2 {
+		font-family: var(--f-body);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--gold);
+		margin-bottom: 1rem;
+	}
+	.ft__col address {
+		font-style: normal;
+		color: color-mix(in srgb, var(--paper) 85%, transparent);
+	}
+	.ft__coord {
+		font-family: var(--f-display);
+		font-style: italic;
+		font-size: 1.05rem;
+		color: color-mix(in srgb, var(--paper) 55%, transparent);
+		margin-top: 0.4rem;
+	}
+	.ft__col ul {
+		list-style: none;
+		margin: 0.8rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.ft__col a {
+		text-decoration: none;
+		color: color-mix(in srgb, var(--paper) 85%, transparent);
+		transition:
+			color 0.25s,
+			border-color 0.25s;
+		border-bottom: 1px solid transparent;
+		padding-bottom: 1px;
+	}
+	.ft__col a:hover {
+		color: var(--paper);
+		border-bottom-color: var(--gold);
+	}
+	.ft__more {
+		color: var(--gold) !important;
+		font-weight: 500;
+	}
+	.ft__hours-label {
+		font-family: var(--f-body);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--gold);
+		margin-top: 1.6rem;
+	}
+	.ft__hours {
+		margin-top: 0.4rem;
+		color: color-mix(in srgb, var(--paper) 85%, transparent);
+	}
+
+	/* ---------- marchio gigante in filigrana ---------- */
+	.ft__word {
+		font-family: var(--f-display);
+		font-style: italic;
+		font-weight: 300;
+		font-size: clamp(3.5rem, 15vw, 16rem);
+		line-height: 0.9;
+		letter-spacing: -0.045em;
+		white-space: nowrap;
+		color: color-mix(in srgb, var(--paper) 9%, transparent);
+		margin: clamp(1rem, 4vh, 3rem) 0 1.5rem;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	/* ---------- riga legale ---------- */
+	.ft__bottom {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		align-items: baseline;
+		padding-top: 1.5rem;
+		border-top: 1px solid color-mix(in srgb, var(--paper) 15%, transparent);
+		font-size: 0.78rem;
+		color: color-mix(in srgb, var(--paper) 55%, transparent);
+	}
+	.ft__up {
+		margin-left: auto;
+		text-decoration: none;
+		transition: color 0.25s;
+	}
+	.ft__up:hover {
+		color: var(--paper);
+	}
+
+	@media (max-width: 1099px) {
+		.ft__cols {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	@media (max-width: 899px) {
+		.ft__top {
+			grid-template-columns: 1fr;
+		}
+		.ft__cols {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+		.ft__word {
+			font-size: 3.2rem;
+		}
+		.ft__up {
+			margin-left: 0;
+		}
+	}
+</style>
